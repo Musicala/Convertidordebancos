@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>Convertidor Bancos → Flujo de Caja (Musicala)</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="dot"></div>
+      <div>
+        <h1>Convertidor de Bancos · Musicala</h1>
+        <p class="sub">Bancolombia / Davivienda / Bold / Nequi → formato estándar + subir a Flujo de Caja</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <label class="field">
+        <span>Fuente</span>
+        <select id="sourceSelect">
+          <option value="auto" selected>Auto-detectar</option>
+          <option value="bancolombia">Bancolombia (CSV)</option>
+          <option value="davivienda">Davivienda (Excel)</option>
+          <option value="bold">Bold (Excel)</option>
+          <option value="nequi">Nequi (CSV/Excel)</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Modo Bold</span>
+        <select id="boldMode">
+          <option value="deposito" selected>Neto (Depósito en cuenta)</option>
+          <option value="bruto">Bruto (Valor total)</option>
+        </select>
+      </label>
+
+      <label class="field inline">
+        <input type="checkbox" id="boldOnlyOk" checked />
+        <span>Solo “COBRO EXITOSO”</span>
+      </label>
+
+      <label class="field inline">
+        <input type="checkbox" id="splitFees" checked />
+        <span>Desglosar rete/fees (Bold/Nequi)</span>
+      </label>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h2>1) Sube el archivo</h2>
+      <p class="muted">Arrastra aquí tu CSV/Excel o selecciónalo. Se convierte a un formato estándar.</p>
+
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Zona para soltar archivos">
+        <div class="dz-emoji">📄</div>
+        <div class="dz-text">
+          <strong>Arrastra y suelta</strong>
+          <div class="muted">o <u>haz clic</u> para elegir archivo (.csv, .xlsx)</div>
+        </div>
+        <input id="fileInput" type="file" accept=".csv,.xlsx" />
+      </div>
+
+      <div class="row">
+        <div class="pill" id="filePill">Sin archivo</div>
+        <div class="pill warn" id="sourcePill">Fuente: —</div>
+        <div class="pill ok" id="countPill">0 transacciones</div>
+      </div>
+
+      <div class="actions">
+        <button id="btnDownloadCsv" class="btn" disabled>Descargar CSV convertido</button>
+        <button id="btnCopyTsv" class="btn ghost" disabled>Copiar TSV (pegar en Sheets)</button>
+        <button id="btnReset" class="btn danger ghost">Limpiar</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2) Subir a Flujo de Caja (Apps Script)</h2>
+      <p class="muted tiny">Conexión fija (no editable) al Web App.</p>
+
+      <div class="uploadRow">
+        <button id="btnUpload" class="btn" disabled>Subir al Flujo de Caja</button>
+        <span class="pill ok" id="endpointPill">Endpoint: Fijo ✅</span>
+      </div>
+
+      <p class="muted tiny">Si no sube, mira el Log abajo.</p>
+    </section>
+
+    <section class="card">
+      <h2>3) Vista previa (formato estándar)</h2>
+      <div class="tableWrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Tipo</th>
+              <th>Descripción</th>
+              <th class="num">Monto</th>
+              <th>Método</th>
+              <th>Categoría</th>
+              <th>Observación</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <p class="muted tiny">Monto: positivo ingreso / negativo egreso.</p>
+    </section>
+
+    <section class="card">
+      <h2>4) Log</h2>
+      <pre id="log" class="log" aria-live="polite"></pre>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Convertidor: bancos → formato → flujo de caja ✅</span>
+  </footer>
+</body>
+</html>
